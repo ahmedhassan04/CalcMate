@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentage Calculator - CalcMate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Decorative elements */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,107,107,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -100px;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(78,205,196,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 100px;
+            right: -50px;
+            z-index: 0;
+        }
+
+        /* Decorative stars */
+        .star {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0.4;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        .star:nth-child(1) { top: 15%; right: 10%; animation-delay: 0s; }
+        .star:nth-child(2) { top: 50%; right: 8%; animation-delay: 0.7s; }
+        .star:nth-child(3) { bottom: 25%; left: 12%; animation-delay: 1.4s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Card */
+        .header-card {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.9) 0%, rgba(42, 82, 152, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header-content p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .header-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn:hover {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            transform: translateY(-2px);
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #1e293b;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #475569;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #1e293b;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 18px;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(100, 116, 139, 0.3);
+        }
+/* ===== ERROR MESSAGE ===== */
+.error{
+  margin-top:15px;
+  padding:12px;
+  border-radius:10px;
+  background:rgba(239,68,68,0.15);
+  color:#dc2626;
+  font-weight:600;
+  display:none;
+  text-align:center;
+  border:2px solid rgba(239,68,68,0.3);
+}
+
+        /* Result */
+        .result {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .result h3 {
+            color: #10b981;
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .result .value {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-card {
+                padding: 30px 25px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-content h1 {
+                font-size: 32px;
+            }
+
+            .header-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+                margin-top: 20px;
+            }
+
+            .calculator-card {
+                padding: 25px;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                min-width: 100%;
+            }
+
+            .result .value {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative Stars -->
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+
+    <!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🧮</div>
+        <span>CalcMate</span>
+    </div>
+
+    <div class="nav-links">
+        <!-- BACK BUTTON -->
+        <button class="nav-btn" onclick="history.back()">⬅ Back</button>
+
+        <!-- HOME -->
+        <a href="index.html" class="nav-btn">🏠 Home</a>
+
+        <!-- HUBS -->
+        <a href="education_dashboard.html" class="nav-btn">🎓 Education</a>
+        <a href="health_dashboard.html" class="nav-btn">🩺 Health</a>
+        <a href="finance_dashboard.html" class="nav-btn">💰 Finance</a>
+        <a href="writing_calculator.html" class="nav-btn">✍ Writing</a>
+        <a href="unit_dashboard.html" class="nav-btn">📏 Unit</a>
+    </div>
+</nav>
+
+
+    <div class="container">
+        <!-- Header Card -->
+        <div class="header-card">
+            <div class="header-content">
+                <h1>🔢 Percentage Calculator</h1>
+                <p>Calculate percentages with ease</p>
+            </div>
+            <div class="header-icon">%</div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('basic')">Basic %</button>
+            <button class="tab-btn" onclick="showTab('increase')">% Increase</button>
+            <button class="tab-btn" onclick="showTab('decrease')">% Decrease</button>
+        </div>
+
+        <div class="calculator-card">
+            <!-- Basic Percentage Tab -->
+            <div id="basic" class="tab-content active">
+                <div class="input-group">
+                    <label>What is</label>
+                    <input type="number" id="basic-percent" placeholder="Enter percentage (e.g., 25)">
+                </div>
+                <div class="input-group">
+                    <label>% of</label>
+                    <input type="number" id="basic-number" placeholder="Enter number (e.g., 200)">
+                </div>
+                <button class="btn calculate-btn" onclick="calculateBasic()">Calculate</button>
+                <div class="result" id="basic-result">
+                    <h3>Result:</h3>
+                    <div class="value" id="basic-value">0</div>
+                </div>
+            </div>
+
+            <!-- Percentage Increase Tab -->
+            <div id="increase" class="tab-content">
+                <div class="input-group">
+                    <label>Original Value</label>
+                    <input type="number" id="increase-original" placeholder="Enter original value (e.g., 100)" onkeydown="return event.key !== '-'">
+                </div>
+                <div class="input-group">
+                    <label>New Value</label>
+                    <input type="number" id="increase-new" placeholder="Enter new value (e.g., 150)" onkeydown="return event.key !== '-'">
+                </div>
+                <button class="btn calculate-btn" onclick="calculateIncrease()">Calculate</button>
+                <div class="result" id="increase-result">
+                    <h3>Percentage Increase:</h3>
+                    <div class="value" id="increase-value">0%</div>
+                </div>
+            </div>
+
+            <!-- Percentage Decrease Tab -->
+            <div id="decrease" class="tab-content">
+                <div class="input-group">
+                    <label>Original Value</label>
+                    <input type="number" id="decrease-original" placeholder="Enter original value (e.g., 200)" onkeydown="return event.key !== '-'">
+                </div>
+                <div class="input-group">
+                    <label>New Value</label>
+                    <input type="number" id="decrease-new" placeholder="Enter new value (e.g., 150)" onkeydown="return event.key !== '-'">
+                </div>
+                <button class="btn calculate-btn" onclick="calculateDecrease()">Calculate</button>
+                <p class="error" id="errorMsg"></p>
+                <div class="result" id="decrease-result">
+                    <h3>Percentage Decrease:</h3>
+                    <div class="value" id="decrease-value">0%</div>
+                </div>
+            </div>
+
+            <button class="btn clear-btn" onclick="clearAll()">Clear All</button>
+        </div>
+    </div>
+
+    <script>
+        window.onload = loadData;
+
+        function loadData() {
+            const saved = sessionStorage.getItem('percentage_data');
+            if (saved) {
+                const inputs = JSON.parse(saved);
+                for (let id in inputs) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = inputs[id];
+                }
+            }
+        }
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function calculateBasic() {
+            const percent = parseFloat(document.getElementById('basic-percent').value);
+            const number = parseFloat(document.getElementById('basic-number').value);
+
+            if (isNaN(percent) || isNaN(number)) {
+                alert('Please enter valid numbers!');
+                return;
+            }
+
+            const result = (percent / 100) * number;
+            document.getElementById('basic-value').textContent = result.toFixed(2);
+            document.getElementById('basic-result').style.display = 'block';
+            saveData();
+        }
+
+        function saveData() {
+            const inputs = {};
+            document.querySelectorAll('input').forEach(input => {
+                inputs[input.id] = input.value;
+            });
+            sessionStorage.setItem('percentage_data', JSON.stringify(inputs));
+        }
+
+  function calculateIncrease() {
+    clearError();
+
+    const original = parseFloat(document.getElementById('increase-original').value);
+    const newValue = parseFloat(document.getElementById('increase-new').value);
+
+    if (isNaN(original) || isNaN(newValue)) {
+        showError("Please enter valid numbers.");
+        return;
+    }
+
+    if (original <= 0 || newValue < 0) {
+        showError("Original value must be greater than zero and values cannot be negative.");
+        return;
+    }
+if (newValue < original) {
+  showError("This is a percentage decrease. Please use the % Decrease tab.");
+  return;
+}
+
+
+    const increase = ((newValue - original) / original) * 100;
+    document.getElementById('increase-value').textContent = increase.toFixed(2) + '%';
+    document.getElementById('increase-result').style.display = 'block';
+    saveData();
+}
+
+
+ function calculateDecrease() {
+    clearError();
+
+    const original = parseFloat(document.getElementById('decrease-original').value);
+    const newValue = parseFloat(document.getElementById('decrease-new').value);
+
+    if (isNaN(original) || isNaN(newValue)) {
+        showError("Please enter valid numbers.");
+        return;
+    }
+
+    if (original <= 0 || newValue < 0) {
+        showError("Original value must be greater than zero and values cannot be negative.");
+        return;
+    }
+
+    if (newValue >= original) {
+        showError("New value must be less than original value for percentage decrease.");
+        return;
+    }
+
+    const decrease = ((original - newValue) / original) * 100;
+    document.getElementById('decrease-value').textContent = decrease.toFixed(2) + '%';
+    document.getElementById('decrease-result').style.display = 'block';
+    saveData();
+}
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                document.getElementById('basic-percent').value = '';
+                document.getElementById('basic-number').value = '';
+                document.getElementById('increase-original').value = '';
+                document.getElementById('increase-new').value = '';
+                document.getElementById('decrease-original').value = '';
+                document.getElementById('decrease-new').value = '';
+                
+                document.querySelectorAll('.result').forEach(result => {
+                    result.style.display = 'none';
+                });
+                sessionStorage.removeItem('percentage_data');
+            }
+        }
+        function showError(msg){
+  const err = document.getElementById("errorMsg");
+  err.innerText = msg;
+  err.style.display = "block";
+}
+
+function clearError(){
+  const err = document.getElementById("errorMsg");
+  err.style.display = "none";
+}
+
+    </script>
+</body>
+</html>

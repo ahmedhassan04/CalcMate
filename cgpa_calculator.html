@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator - CalcMate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Decorative elements */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,107,107,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -100px;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(78,205,196,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 100px;
+            right: -50px;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-btn.active {
+            background: #3b82f6;
+        }
+
+        .nav-btn:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Card */
+        .header-card {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.9) 0%, rgba(42, 82, 152, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header-content p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .header-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(255, 193, 7, 0.15);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 4px solid #ffc107;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-box p {
+            color: #ffd54f;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #1e293b;
+        }
+
+        /* Semester Entry */
+        .semester-entry {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #3b82f6;
+            transition: all 0.3s ease;
+        }
+
+        .semester-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2);
+        }
+
+        .semester-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .semester-header h3 {
+            color: #3b82f6;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        label {
+            font-weight: 600;
+            color: #475569;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 18px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #1e293b;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .remove-semester-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .remove-semester-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .add-semester-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            margin: 25px 0;
+        }
+
+        .add-semester-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            padding: 18px;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(100, 116, 139, 0.3);
+        }
+
+        /* ===== ERROR MESSAGE ===== */
+    .error{
+        margin-top:15px;
+        padding:12px;
+        border-radius:10px;
+        background:rgba(239,68,68,0.15);
+        color:#dc2626;
+        font-weight:600;
+        display:none;
+        text-align:center;
+        border:2px solid rgba(239,68,68,0.3);
+    }
+
+
+        /* Result */
+        .result {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.15) 100%);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 25px;
+            text-align: center;
+            display: none;
+            border: 2px solid rgba(16, 185, 129, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .result h2 {
+            color: #10b981;
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .result .cgpa-value {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+        }
+
+        .result p {
+            color: #10b981;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Decorative stars */
+        .star {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0.4;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        .star:nth-child(1) { top: 15%; right: 10%; animation-delay: 0s; }
+        .star:nth-child(2) { top: 50%; right: 8%; animation-delay: 0.7s; }
+        .star:nth-child(3) { bottom: 25%; left: 12%; animation-delay: 1.4s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.7; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-card {
+                padding: 30px 25px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-content h1 {
+                font-size: 32px;
+            }
+
+            .header-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+                margin-top: 20px;
+            }
+
+            .calculator-card {
+                padding: 25px;
+            }
+
+            .result .cgpa-value {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative Stars -->
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+
+    <!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🧮</div>
+        <span>CalcMate</span>
+    </div>
+
+    <div class="nav-links">
+        <!-- BACK BUTTON -->
+        <button class="nav-btn" onclick="history.back()">⬅ Back</button>
+
+        <!-- HOME -->
+        <a href="index.html" class="nav-btn">🏠 Home</a>
+
+        <!-- HUBS -->
+        <a href="education_dashboard.html" class="nav-btn">🎓 Education</a>
+        <a href="health_dashboard.html" class="nav-btn">🩺 Health</a>
+        <a href="finance_dashboard.html" class="nav-btn">💰 Finance</a>
+        <a href="writing_calculator.html" class="nav-btn">✍ Writing</a>
+        <a href="unit_dashboard.html" class="nav-btn">📏 Unit</a>
+    </div>
+</nav>
+
+    <!-- Header Card -->
+    <div class="container">
+        <div class="header-card">
+            <div class="header-content">
+                <h1>🎓 CGPA Calculator</h1>
+                <p>Calculate Your Cumulative Grade Point Average</p>
+            </div>
+            <div class="header-icon">📊</div>
+        </div>
+
+        <div class="info-box">
+            <p>💡 <strong>Tip:</strong> Enter the GPA and credit hours for each semester. CGPA is the weighted average of all semester GPAs.</p>
+        </div>
+
+        <div class="calculator-card">
+            <div id="semesters-container">
+                <div class="semester-entry" data-semester="1">
+                    <div class="semester-header">
+                        <h3>Semester 1</h3>
+                        <button class="remove-semester-btn" onclick="removeSemester(1)" style="display: none;">Remove</button>
+                    </div>
+                    <div>
+                        <label>Semester GPA (0.0 - 4.0)</label>
+                        <input type="number" class="semester-gpa" min="0" max="4" step="0.01" placeholder="3.5">
+                    </div>
+                    <div>
+                        <label>Credit Hours</label>
+                        <input type="number" class="semester-credits" min="1" max="30" placeholder="15">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn add-semester-btn" onclick="addSemester()">+ Add Another Semester</button>
+            <button class="btn calculate-btn" onclick="calculateCGPA()">Calculate CGPA</button>
+            <button class="btn clear-btn" onclick="clearAll()">Clear All</button>
+            <p class="error" id="errorMsg"></p>
+
+            <div class="result" id="result">
+                <h2>Your CGPA is:</h2>
+                <div class="cgpa-value" id="cgpa-value">0.00</div>
+                <p id="total-info"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let semesterCount = 1;
+
+        window.onload = loadData;
+
+        function loadData() {
+            const saved = sessionStorage.getItem('cgpa_data');
+            if (saved) {
+                const semesters = JSON.parse(saved);
+                for (let i = 1; i < semesters.length; i++) {
+                    addSemester();
+                }
+                document.querySelectorAll('.semester-entry').forEach((entry, index) => {
+                    if (semesters[index]) {
+                        entry.querySelector('.semester-gpa').value = semesters[index].gpa;
+                        entry.querySelector('.semester-credits').value = semesters[index].credits;
+                    }
+                });
+            }
+        }
+
+        function addSemester() {
+            semesterCount++;
+            const container = document.getElementById('semesters-container');
+            const semesterEntry = document.createElement('div');
+            semesterEntry.className = 'semester-entry';
+            semesterEntry.setAttribute('data-semester', semesterCount);
+            
+            semesterEntry.innerHTML = `
+                <div class="semester-header">
+                    <h3>Semester ${semesterCount}</h3>
+                    <button class="remove-semester-btn" onclick="removeSemester(${semesterCount})">Remove</button>
+                </div>
+                <div>
+                    <label>Semester GPA (0.0 - 4.0)</label>
+                    <input type="number" class="semester-gpa" min="0" max="4" step="0.01" placeholder="3.5">
+                </div>
+                <div>
+                    <label>Credit Hours</label>
+                    <input type="number" class="semester-credits" min="1" max="30" placeholder="15">
+                </div>
+            `;
+            
+            container.appendChild(semesterEntry);
+        }
+
+        function removeSemester(id) {
+            const semesterEntry = document.querySelector(`[data-semester="${id}"]`);
+            if (semesterEntry) {
+                semesterEntry.remove();
+                updateSemesterNumbers();
+            }
+        }
+
+        function updateSemesterNumbers() {
+            const semesters = document.querySelectorAll('.semester-entry');
+            semesters.forEach((semester, index) => {
+                const h3 = semester.querySelector('h3');
+                h3.textContent = `Semester ${index + 1}`;
+                semester.setAttribute('data-semester', index + 1);
+            });
+            semesterCount = semesters.length;
+            const firstRemove = document.querySelector('[data-semester="1"] .remove-semester-btn');
+            if (firstRemove) firstRemove.style.display = 'none';
+        }
+
+        function calculateCGPA() {
+    clearError();
+
+    const semesters = document.querySelectorAll('.semester-entry');
+    let totalPoints = 0;
+    let totalCredits = 0;
+    let validSemesters = 0;
+
+    for (let semester of semesters) {
+        const gpaInput = semester.querySelector('.semester-gpa');
+        const creditInput = semester.querySelector('.semester-credits');
+
+        const gpa = parseFloat(gpaInput.value);
+        const credits = parseFloat(creditInput.value);
+
+        if (isNaN(gpa) || isNaN(credits)) {
+            showError("Please fill GPA and Credit Hours for all semesters.");
+            return;
+        }
+
+        if (gpa < 0 || gpa > 4) {
+            showError("GPA must be between 0.0 and 4.0.");
+            return;
+        }
+
+        if (credits <= 0) {
+            showError("Credit hours must be greater than zero.");
+            return;
+        }
+
+        totalPoints += gpa * credits;
+        totalCredits += credits;
+        validSemesters++;
+    }
+
+    if (validSemesters === 0) {
+        showError("Please enter at least one valid semester.");
+        return;
+    }
+
+    const cgpa = (totalPoints / totalCredits).toFixed(2);
+
+    document.getElementById('cgpa-value').textContent = cgpa;
+    document.getElementById('total-info').textContent =
+        `Total Credits: ${totalCredits} | Semesters: ${validSemesters}`;
+
+    document.getElementById('result').style.display = 'block';
+
+    saveData();
+}
+
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                document.querySelectorAll('.semester-gpa').forEach(input => input.value = '');
+                document.querySelectorAll('.semester-credits').forEach(input => input.value = '');
+                document.getElementById('result').style.display = 'none';
+                sessionStorage.removeItem('cgpa_data');
+            }
+        }
+
+        function saveData() {
+            const semesters = [];
+            document.querySelectorAll('.semester-entry').forEach(entry => {
+                semesters.push({
+                    gpa: entry.querySelector('.semester-gpa').value,
+                    credits: entry.querySelector('.semester-credits').value
+                });
+            });
+            sessionStorage.setItem('cgpa_data', JSON.stringify(semesters));
+        }
+        function showError(msg){
+  const err = document.getElementById("errorMsg");
+  err.innerText = msg;
+  err.style.display = "block";
+}
+
+function clearError(){
+  const err = document.getElementById("errorMsg");
+  err.style.display = "none";
+}
+
+    </script>
+</body>
+</html>

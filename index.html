@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcMate - Home</title>
+
+<style>
+:root{
+  --bg-gradient: linear-gradient(135deg,#1e3c72 0%,#2a5298 45%,#7e22ce 100%);
+  --text-color: #ffffff;
+  --card-bg: #ffffff;
+  --card-text: #1e293b;
+}
+
+/* ================= BASE ================= */
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  min-height:100vh;
+  background:var(--bg-gradient);
+  color:var(--text-color);
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ================= DECORATIVE CIRCLES ================= */
+body::before{
+  content:'';
+  position:absolute;
+  width:420px;height:420px;
+  background:radial-gradient(circle,rgba(255,107,107,.25),transparent 70%);
+  bottom:-120px;left:-120px;
+}
+body::after{
+  content:'';
+  position:absolute;
+  width:320px;height:320px;
+  background:radial-gradient(circle,rgba(78,205,196,.25),transparent 70%);
+  top:80px;right:-80px;
+}
+
+/* ================= STARS ================= */
+.star{
+  position:absolute;
+  width:25px;height:25px;
+  background:white;
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  opacity:.4;
+  animation:twinkle 2s ease-in-out infinite;
+  z-index:2;
+}
+.star:nth-child(1){top:20%;right:12%}
+.star:nth-child(2){top:55%;right:18%;animation-delay:.6s}
+.star:nth-child(3){bottom:25%;left:14%;animation-delay:1.2s}
+
+@keyframes twinkle{
+  0%,100%{opacity:.2}
+  50%{opacity:.7}
+}
+
+/* ================= NAVBAR ================= */
+.navbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:20px 40px;
+  width:100%;
+  position:relative;
+  z-index:10;
+}
+
+.navbar .logo{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:28px;
+  font-weight:bold;
+}
+
+.logo-icon{
+  width:40px;
+  height:40px;
+  background:white;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.nav-links{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.nav-btn{
+  padding:12px 26px;
+  border-radius:30px;
+  border:none;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:none;
+  color:white;
+  background:rgba(255,255,255,.15);
+  transition:all .3s ease;
+}
+
+.nav-btn:hover,
+.nav-btn.active{
+  background:#3b82f6;
+  transform:translateY(-2px);
+}
+
+
+/* ================= HERO ================= */
+.hero{
+  text-align:center;
+  margin-top:80px;
+  position:relative;
+  z-index:3;
+}
+.hero h1{
+  font-size:56px;
+  font-weight:800;
+  margin-bottom:12px;
+}
+.hero p{
+  font-size:18px;
+  opacity:.9;
+}
+
+/* ================= CARDS ================= */
+.cards-section{
+  max-width:1400px;
+  margin:80px auto 40px;
+  padding:0 60px;
+  position:relative;
+  z-index:3;
+}
+
+/* SINGLE LINE GUARANTEED */
+.cards-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:30px;
+}
+
+.card{
+  background:var(--card-bg);
+  color:var(--card-text);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:0 15px 40px rgba(0,0,0,.25);
+  transition:.3s;
+  cursor:pointer;
+  text-decoration:none;
+}
+.card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 25px 55px rgba(0,0,0,.35);
+}
+
+.card-icon{
+  font-size:36px;
+  margin-bottom:15px;
+}
+
+.card h3{
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.card p{
+  font-size:14px;
+  color:#64748b;
+}
+
+/* ================= FOOTER ================= */
+.footer{
+  text-align:center;
+  margin-top:60px;
+  padding-bottom:30px;
+  font-size:14px;
+  opacity:.7;
+  position:relative;
+  z-index:3;
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:1200px){
+  .cards-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .cards-grid{grid-template-columns:1fr}
+  .hero h1{font-size:40px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Stars -->
+<div class="star"></div>
+<div class="star"></div>
+<div class="star"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🧮</div>
+        <span>CalcMate</span>
+    </div>
+
+    <div class="nav-links">
+        <!-- HOME -->
+        <a href="index.html" class="nav-btn active">🏠 Home</a>
+
+        <!-- HUBS -->
+        <a href="education_dashboard.html" class="nav-btn">🎓 Education</a>
+        <a href="health_dashboard.html" class="nav-btn">🩺 Health</a>
+        <a href="finance_dashboard.html" class="nav-btn">💰 Finance</a>
+        <a href="writing_calculator.html" class="nav-btn">✍ Writing</a>
+        <a href="unit_dashboard.html" class="nav-btn">📏 Unit</a>
+    </div>
+</nav>
+
+
+<!-- Hero -->
+<section class="hero">
+  <h1>Welcome to CalcMate</h1>
+  <p>Your All-in-One Platform for Practical Calculations</p>
+</section>
+
+<!-- Cards -->
+<section class="cards-section">
+  <div class="cards-grid">
+
+    <a href="education_dashboard.html" class="card">
+      <div class="card-icon">🎓</div>
+      <h3>Education Hub</h3>
+      <p>GPA, CGPA, Grades & Percentages</p>
+    </a>
+
+    <a href="health_dashboard.html" class="card">
+      <div class="card-icon">🩺</div>
+      <h3>Health Hub</h3>
+      <p>BMI, Calories & Ideal Weight</p>
+    </a>
+
+    <a href="finance_dashboard.html" class="card">
+      <div class="card-icon">💰</div>
+      <h3>Finance Hub</h3>
+      <p>EMI, Discounts & Savings</p>
+    </a>
+
+<a href="writing_calculator.html" class="card">
+  <div class="card-icon">📝</div>
+  <h3>Writing Hub</h3>
+  <p>Word & Character Counter</p>
+</a>
+
+
+<a href="unit_dashboard.html" class="card">
+  <div class="card-icon">📏</div>
+  <h3>Unit Converter</h3>
+  <p>Length, Weight, Temperature</p>
+</a>
+
+  </div>
+</section>
+
+<div class="footer">
+© 2026 CalcMate – Web Technology Project
+</div>
+</body>
+</html>

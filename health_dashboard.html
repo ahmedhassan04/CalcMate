@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Hub - CalcMate</title>
+
+<style>
+/* ===== BASE RESET ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===== BODY ===== */
+body{
+font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+background:linear-gradient(135deg,#1e3c72 0%,#2a5298 50%,#7e22ce 100%);
+min-height:100vh;
+color:white;
+position:relative;
+overflow-x:hidden;
+}
+
+/* ===== DECORATIVE CIRCLES ===== */
+body::before{
+content:'';
+position:absolute;
+width:400px;height:400px;
+background:radial-gradient(circle,rgba(255,107,107,.3) 0%,transparent 70%);
+border-radius:50%;
+bottom:-100px;left:-100px;
+z-index:0;
+}
+body::after{
+content:'';
+position:absolute;
+width:300px;height:300px;
+background:radial-gradient(circle,rgba(78,205,196,.3) 0%,transparent 70%);
+border-radius:50%;
+top:100px;right:-50px;
+z-index:0;
+}
+
+/* ===== STARS ===== */
+.star{
+position:absolute;
+width:30px;height:30px;
+background:white;
+clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+opacity:.5;
+animation:twinkle 2s ease-in-out infinite;
+z-index:1;
+}
+.star:nth-child(1){top:20%;right:10%}
+.star:nth-child(2){top:60%;right:15%;animation-delay:.5s}
+.star:nth-child(3){bottom:20%;left:12%;animation-delay:1s}
+
+@keyframes twinkle{
+0%,100%{opacity:.3}
+50%{opacity:.8}
+}
+
+/* ===== NAVBAR ===== */
+.navbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+position:relative;
+z-index:10;
+}
+
+.logo{
+display:flex;
+align-items:center;
+gap:12px;
+font-size:28px;
+font-weight:bold;
+}
+.logo-icon{
+width:40px;height:40px;
+background:white;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+}
+
+.nav-btn{
+padding:12px 28px;
+border-radius:30px;
+font-size:15px;
+font-weight:600;
+text-decoration:none;
+color:white;
+background:rgba(255,255,255,.1);
+transition:.3s;
+}
+.nav-btn.active,
+.nav-btn:hover{
+background:#3b82f6;
+transform:translateY(-2px);
+}
+
+/* ===== HERO ===== */
+.hero{
+max-width:1200px;
+margin:40px auto;
+padding:0 60px;
+position:relative;
+z-index:1;
+}
+
+.hero-card{
+background:linear-gradient(135deg,rgba(30,60,114,.8),rgba(42,82,152,.8));
+backdrop-filter:blur(10px);
+border-radius:30px;
+padding:60px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+
+.hero-badge{
+display:inline-block;
+background:rgba(239,68,68,.8);
+padding:8px 20px;
+border-radius:20px;
+font-size:14px;
+font-weight:600;
+margin-bottom:20px;
+}
+
+.hero h1{font-size:56px;font-weight:800}
+.hero p{font-size:20px;opacity:.9}
+
+.hero-icon-circle{
+width:200px;height:200px;
+background:linear-gradient(135deg,#667eea,#764ba2);
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:80px;
+box-shadow:0 20px 40px rgba(0,0,0,.3);
+animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-20px)}
+}
+
+/* ===== GRID ===== */
+.calculators-section{
+max-width:1200px;
+margin:60px auto;
+padding:0 60px;
+position:relative;
+z-index:1;
+}
+.calculator-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:30px;
+}
+
+.calc-card{
+background:rgba(255,255,255,.95);
+border-radius:25px;
+padding:35px;
+color:#1e293b;
+text-decoration:none;
+position:relative;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+transition:.3s;
+}
+.calc-card::before{
+content:'';
+position:absolute;
+top:0;left:0;right:0;
+height:6px;
+background:linear-gradient(90deg,#667eea,#764ba2);
+}
+.calc-card:hover{
+transform:translateY(-10px);
+box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+
+.calc-icon{
+width:70px;height:70px;
+border-radius:18px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:36px;
+margin-bottom:20px;
+background:linear-gradient(135deg,#667eea,#764ba2);
+box-shadow:0 8px 20px rgba(102,126,234,.3);
+}
+
+.calc-card h3{font-size:24px;margin-bottom:12px}
+.calc-card p{color:#64748b;margin-bottom:20px}
+
+.features-list{list-style:none}
+.features-list li{
+padding:8px 0;
+font-size:14px;
+color:#475569;
+display:flex;
+gap:8px;
+}
+.features-list li::before{
+content:"✓";
+color:#10b981;
+font-weight:bold;
+}
+
+/* ===== FOOTER ===== */
+.footer{
+text-align:center;
+padding:40px;
+opacity:.7;
+font-size:14px;
+position:relative;
+z-index:1;
+}
+</style>
+</head>
+
+<body>
+
+<!-- STARS -->
+<div class="star"></div>
+<div class="star"></div>
+<div class="star"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🧮</div>
+        <span>CalcMate</span>
+    </div>
+
+    <div class="nav-links">
+        <!-- BACK BUTTON -->
+        <button class="nav-btn" onclick="history.back()">⬅ Back</button>
+
+        <!-- HOME -->
+        <a href="index.html" class="nav-btn">🏠 Home</a>
+
+        <!-- HUBS -->
+        <a href="education_dashboard.html" class="nav-btn">🎓 Education</a>
+        <a href="health_dashboard.html" class="nav-btn">🩺 Health</a>
+        <a href="finance_dashboard.html" class="nav-btn">💰 Finance</a>
+        <a href="writing_calculator.html" class="nav-btn">✍ Writing</a>
+        <a href="unit_dashboard.html" class="nav-btn">📏 Unit</a>
+    </div>
+</nav>
+
+
+<!-- HERO -->
+<section class="hero">
+<div class="hero-card">
+<div>
+<div class="hero-badge">• Health Hub</div>
+<h1>Health Hub</h1>
+<p>Track, calculate and understand your health metrics</p>
+</div>
+<div class="hero-icon-circle">🩺</div>
+</div>
+</section>
+
+<!-- CARDS -->
+<section class="calculators-section">
+<div class="calculator-grid">
+
+<a href="bmi_calculator.html" class="calc-card">
+<div class="calc-icon">⚖️</div>
+<h3>BMI Calculator</h3>
+<p>Calculate your Body Mass Index instantly.</p>
+<ul class="features-list">
+<li>Height & Weight</li>
+<li>Health category</li>
+<li>Instant result</li>
+</ul>
+</a>
+
+<a href="calorie_calculator.html" class="calc-card">
+<div class="calc-icon">🔥</div>
+<h3>Calorie Calculator</h3>
+<p>Estimate daily calorie requirements.</p>
+<ul class="features-list">
+<li>Age & gender</li>
+<li>Activity level</li>
+<li>Daily intake</li>
+</ul>
+</a>
+
+<a href="ideal_weight_calculator.html" class="calc-card">
+<div class="calc-icon">📏</div>
+<h3>Ideal Weight</h3>
+<p>Find your healthy weight range.</p>
+<ul class="features-list">
+<li>Height based</li>
+<li>Gender aware</li>
+<li>Healthy range</li>
+</ul>
+</a>
+
+</div>
+</section>
+
+<footer class="footer">
+© 2026 CalcMate
+</footer>
+
+</body>
+</html>

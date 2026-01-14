@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Calculator - CalcMate</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            color: white;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Decorative elements */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,107,107,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            left: -100px;
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(78,205,196,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: 100px;
+            right: -50px;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            border: none;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: white;
+        }
+
+        .nav-btn.active {
+            background: #3b82f6;
+        }
+
+        .nav-btn:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header Card */
+        .header-card {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.9) 0%, rgba(42, 82, 152, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .header-content p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .header-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            color: #1e293b;
+        }
+
+        /* Assignment Entry */
+        .assignment-entry {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.1) 0%, rgba(190, 24, 93, 0.1) 100%);
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            border-left: 4px solid #ec4899;
+            transition: all 0.3s ease;
+        }
+
+        .assignment-entry:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.2);
+        }
+
+        .assignment-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        label {
+            font-weight: 600;
+            color: #475569;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #1e293b;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #ec4899;
+            box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .remove-btn {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 12px 20px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .remove-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .add-assignment-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            margin: 25px 0 15px 0;
+        }
+
+        .add-assignment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            color: white;
+            padding: 18px;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.3);
+        }
+
+        .clear-btn {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(100, 116, 139, 0.3);
+        }
+
+
+        /* ===== ERROR MESSAGE ===== */
+.error{
+  margin-top:15px;
+  padding:12px;
+  border-radius:10px;
+  background:rgba(239,68,68,0.15);
+  color:#dc2626;
+  font-weight:600;
+  display:none;
+  text-align:center;
+  border:2px solid rgba(239,68,68,0.3);
+}
+
+        /* Result */
+        .result {
+            background: linear-gradient(135deg, rgba(236, 72, 153, 0.15) 0%, rgba(190, 24, 93, 0.15) 100%);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 25px;
+            display: none;
+            border: 2px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .result h2 {
+            color: #ec4899;
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .result-card .value {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .letter-grade {
+            font-size: 56px !important;
+        }
+
+        /* Decorative stars */
+        .star {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0.4;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        .star:nth-child(1) { top: 15%; right: 10%; animation-delay: 0s; }
+        .star:nth-child(2) { top: 50%; right: 8%; animation-delay: 0.7s; }
+        .star:nth-child(3) { bottom: 25%; left: 12%; animation-delay: 1.4s; }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.7; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 20px;
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .header-card {
+                padding: 30px 25px;
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .header-content h1 {
+                font-size: 32px;
+            }
+
+            .header-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+                margin-top: 20px;
+            }
+
+            .calculator-card {
+                padding: 25px;
+            }
+
+            .assignment-row {
+                grid-template-columns: 1fr;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Decorative Stars -->
+    <div class="star"></div>
+    <div class="star"></div>
+    <div class="star"></div>
+
+    <!-- Navbar -->
+<nav class="navbar">
+    <div class="logo">
+        <div class="logo-icon">🧮</div>
+        <span>CalcMate</span>
+    </div>
+
+    <div class="nav-links">
+        <!-- BACK BUTTON -->
+        <button class="nav-btn" onclick="history.back()">⬅ Back</button>
+
+        <!-- HOME -->
+        <a href="index.html" class="nav-btn">🏠 Home</a>
+
+        <!-- HUBS -->
+        <a href="education_dashboard.html" class="nav-btn">🎓 Education</a>
+        <a href="health_dashboard.html" class="nav-btn">🩺 Health</a>
+        <a href="finance_dashboard.html" class="nav-btn">💰 Finance</a>
+        <a href="writing_calculator.html" class="nav-btn">✍ Writing</a>
+        <a href="unit_dashboard.html" class="nav-btn">📏 Unit</a>
+    </div>
+</nav>
+
+
+    <!-- Header Card -->
+    <div class="container">
+        <div class="header-card">
+            <div class="header-content">
+                <h1>📊 Grade Calculator</h1>
+                <p>Calculate Weighted Grades with Multiple Assignments</p>
+            </div>
+            <div class="header-icon">📈</div>
+        </div>
+
+        <div class="calculator-card">
+            <div id="assignments-container">
+                <div class="assignment-entry" data-assignment="1">
+                    <div class="assignment-row">
+                        <div>
+                            <label>Assignment Name</label>
+                            <input type="text" class="assignment-name" placeholder="e.g., Midterm Exam">
+                        </div>
+                        <div>
+                            <label>Marks Obtained</label>
+                            <input type="number" class="marks-obtained" min="0" placeholder="85">
+                        </div>
+                        <div>
+                            <label>Total Marks</label>
+                            <input type="number" class="total-marks" min="1" placeholder="100">
+                        </div>
+                        <div>
+                            <label>Weight (%)</label>
+                            <input type="number" class="weight" min="0" max="100" placeholder="30">
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="remove-btn" onclick="removeAssignment(1)" style="display: none;">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn add-assignment-btn" onclick="addAssignment()">+ Add Another Assignment</button>
+            <button class="btn calculate-btn" onclick="calculateGrade()">Calculate Grade</button>
+            <button class="btn clear-btn" onclick="clearAll()">Clear All</button>
+            <p class="error" id="errorMsg"></p>
+
+            <div class="result" id="result">
+                <h2>Your Results:</h2>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <h3>Weighted Score</h3>
+                        <div class="value" id="weighted-score">0.00%</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Overall Percentage</h3>
+                        <div class="value" id="overall-percentage">0.00%</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Letter Grade</h3>
+                        <div class="value letter-grade" id="letter-grade">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let assignmentCount = 1;
+
+        window.onload = loadData;
+
+        function loadData() {
+            const saved = sessionStorage.getItem('grade_data');
+            if (saved) {
+                const assignments = JSON.parse(saved);
+                for (let i = 1; i < assignments.length; i++) {
+                    addAssignment();
+                }
+                document.querySelectorAll('.assignment-entry').forEach((entry, index) => {
+                    if (assignments[index]) {
+                        entry.querySelector('.assignment-name').value = assignments[index].name;
+                        entry.querySelector('.marks-obtained').value = assignments[index].obtained;
+                        entry.querySelector('.total-marks').value = assignments[index].total;
+                        entry.querySelector('.weight').value = assignments[index].weight;
+                    }
+                });
+            }
+        }
+
+        function addAssignment() {
+            assignmentCount++;
+            const container = document.getElementById('assignments-container');
+            const assignmentEntry = document.createElement('div');
+            assignmentEntry.className = 'assignment-entry';
+            assignmentEntry.setAttribute('data-assignment', assignmentCount);
+            
+            assignmentEntry.innerHTML = `
+                <div class="assignment-row">
+                    <div>
+                        <label>Assignment Name</label>
+                        <input type="text" class="assignment-name" placeholder="e.g., Final Exam">
+                    </div>
+                    <div>
+                        <label>Marks Obtained</label>
+                        <input type="number" class="marks-obtained" min="0" placeholder="85">
+                    </div>
+                    <div>
+                        <label>Total Marks</label>
+                        <input type="number" class="total-marks" min="1" placeholder="100">
+                    </div>
+                    <div>
+                        <label>Weight (%)</label>
+                        <input type="number" class="weight" min="0" max="100" placeholder="30">
+                    </div>
+                    <div>
+                        <label>&nbsp;</label>
+                        <button class="remove-btn" onclick="removeAssignment(${assignmentCount})">Remove</button>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(assignmentEntry);
+        }
+
+        function removeAssignment(id) {
+            const assignmentEntry = document.querySelector(`[data-assignment="${id}"]`);
+            if (assignmentEntry) {
+                assignmentEntry.remove();
+            }
+        }
+
+        function getLetterGrade(percentage) {
+            if (percentage >= 90) return 'A';
+            if (percentage >= 85) return 'A-';
+            if (percentage >= 80) return 'B+';
+            if (percentage >= 75) return 'B';
+            if (percentage >= 70) return 'B-';
+            if (percentage >= 65) return 'C+';
+            if (percentage >= 60) return 'C';
+            if (percentage >= 55) return 'C-';
+            if (percentage >= 50) return 'D';
+            return 'F';
+        }
+
+        function calculateGrade() {
+    clearError();
+
+    const assignments = document.querySelectorAll('.assignment-entry');
+
+    let totalWeightedScore = 0;
+    let totalWeight = 0;
+    let totalMarksObtained = 0;
+    let totalMarksAvailable = 0;
+    let validAssignments = 0;
+
+    for (let assignment of assignments) {
+        const marksObtained = parseFloat(
+            assignment.querySelector('.marks-obtained').value
+        );
+        const totalMarks = parseFloat(
+            assignment.querySelector('.total-marks').value
+        );
+        const weight = parseFloat(
+            assignment.querySelector('.weight').value
+        );
+
+        // ❗ validation
+        if (
+            isNaN(marksObtained) ||
+            isNaN(totalMarks) ||
+            isNaN(weight)
+        ) {
+            showError("Please fill all marks and weight fields.");
+            return;
+        }
+
+        if (marksObtained < 0) {
+            showError("Marks obtained cannot be negative.");
+            return;
+        }
+
+        if (totalMarks <= 0) {
+            showError("Total marks must be greater than zero.");
+            return;
+        }
+
+        if (marksObtained > totalMarks) {
+            showError("Obtained marks cannot exceed total marks.");
+            return;
+        }
+
+        if (weight <= 0 || weight > 100) {
+            showError("Weight must be between 1 and 100.");
+            return;
+        }
+
+        const percentage = (marksObtained / totalMarks) * 100;
+        const weightedScore = (percentage * weight) / 100;
+
+        totalWeightedScore += weightedScore;
+        totalWeight += weight;
+        totalMarksObtained += marksObtained;
+        totalMarksAvailable += totalMarks;
+        validAssignments++;
+    }
+
+    if (validAssignments === 0) {
+        showError("Please enter at least one valid assignment.");
+        return;
+    }
+
+    if (totalWeight > 100) {
+        showError("Total weight cannot exceed 100%.");
+        return;
+    }
+
+    const overallPercentage = (totalMarksObtained / totalMarksAvailable) * 100;
+    const letterGrade = getLetterGrade(overallPercentage);
+
+    document.getElementById('weighted-score').textContent =
+        totalWeightedScore.toFixed(2) + '%';
+    document.getElementById('overall-percentage').textContent =
+        overallPercentage.toFixed(2) + '%';
+    document.getElementById('letter-grade').textContent =
+        letterGrade;
+
+    document.getElementById('result').style.display = 'block';
+    saveData();
+}
+
+        function saveData() {
+            const assignments = [];
+            document.querySelectorAll('.assignment-entry').forEach(entry => {
+                assignments.push({
+                    name: entry.querySelector('.assignment-name').value,
+                    obtained: entry.querySelector('.marks-obtained').value,
+                    total: entry.querySelector('.total-marks').value,
+                    weight: entry.querySelector('.weight').value
+                });
+            });
+            sessionStorage.setItem('grade_data', JSON.stringify(assignments));
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                document.querySelectorAll('.assignment-name').forEach(input => input.value = '');
+                document.querySelectorAll('.marks-obtained').forEach(input => input.value = '');
+                document.querySelectorAll('.total-marks').forEach(input => input.value = '');
+                document.querySelectorAll('.weight').forEach(input => input.value = '');
+                document.getElementById('result').style.display = 'none';
+                sessionStorage.removeItem('grade_data');
+            }
+        }
+        function showError(msg){
+  const err = document.getElementById("errorMsg");
+  err.innerText = msg;
+  err.style.display = "block";
+}
+
+function clearError(){
+  const err = document.getElementById("errorMsg");
+  err.style.display = "none";
+}
+
+    </script>
+</body>
+</html>
